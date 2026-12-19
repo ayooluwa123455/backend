@@ -5,7 +5,9 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import EmbeddedPostgres from "embedded-postgres";
+import { parseOptionalPort } from "../src/config.js";
 import { ReadinessTimeout, waitForReady } from "../src/db-readiness.js";
+import { assertPortsFree } from "../src/ports.js";
 const parent = resolve(fileURLToPath(new URL("../..", import.meta.url))),
   // Preserve the combined workspace's existing database; standalone clones keep
   // local credentials and data inside their own ignored repository directory.

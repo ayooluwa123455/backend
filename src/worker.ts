@@ -114,18 +114,26 @@ export async function observeOne(
   const lastAttemptAt = row?.observation?.observedAt ?? null;
   const lastAttemptTimestamp =
     lastAttemptAt === null ? null : Date.parse(lastAttemptAt);
-  const reconciliation = row
-    ? {
-        firstAdmittedAt: row.created_at.toISOString(),
-        lastAttemptAt,
-        ageSinceAdmissionMs: Math.max(0, now - row.created_at.getTime()),
-        ageSinceLastAttemptMs:
-          lastAttemptTimestamp !== null &&
-          Number.isFinite(lastAttemptTimestamp)
-            ? Math.max(0, now - lastAttemptTimestamp)
-            : null,
-      }
-    : null;
+  const admittedAt =
+    row?.created_at instanceof Date
+      ? row.created_at
+      : row?.created_at
+        ? new Date(row.created_at)
+        : undefined;
+  const createdAtMs = admittedAt?.getTime();
+  const reconciliation =
+    row && admittedAt && createdAtMs !== undefined && Number.isFinite(createdAtMs)
+      ? {
+          firstAdmittedAt: admittedAt.toISOString(),
+          lastAttemptAt,
+          ageSinceAdmissionMs: Math.max(0, now - createdAtMs),
+          ageSinceLastAttemptMs:
+            lastAttemptTimestamp !== null &&
+            Number.isFinite(lastAttemptTimestamp)
+              ? Math.max(0, now - lastAttemptTimestamp)
+              : null,
+        }
+      : null;
   return {
     environment,
     hash,

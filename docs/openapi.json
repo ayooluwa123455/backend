@@ -43,10 +43,10 @@
         },
         "responses": {
           "200": {
-            "description": "Observed result; unknown data is never an executable guarantee"
+            "description": "Advisory simulation result only. It is not a transaction, receipt, authorization or guarantee that a later ledger will produce the same result."
           },
           "422": {
-            "description": "Unsupported route, invalid positive amount or rejected preflight"
+            "description": "Unsupported route, invalid positive amount or rejected preflight; no transaction was submitted."
           },
           "503": {
             "description": "Provider unavailable"
@@ -227,13 +227,23 @@
         },
         "responses": {
           "200": {
-            "description": "Observed result; unknown data is never an executable guarantee"
+            "description": "Advisory simulation result only. It is not a transaction, receipt, authorization or guarantee that a later ledger will produce the same result."
           },
           "422": {
-            "description": "Unsupported route, invalid positive amount or rejected preflight"
+            "description": "Unsupported route, invalid positive amount or rejected preflight; no transaction was submitted."
           },
           "503": {
             "description": "Provider unavailable"
+          }
+        }
+      }
+    },
+    "/v1/migrations/routes": {
+      "get": {
+        "summary": "Read-only list of supported migration routes",
+        "responses": {
+          "200": {
+            "description": "Source and destination epochs with their share decimals; no transaction is prepared"
           }
         }
       }
@@ -304,10 +314,10 @@
         },
         "responses": {
           "200": {
-            "description": "Observed result; unknown data is never an executable guarantee"
+            "description": "Advisory simulation result only. It is not a transaction, receipt, authorization or guarantee that a later ledger will produce the same result."
           },
           "422": {
-            "description": "Unsupported route, invalid positive amount or rejected preflight"
+            "description": "Unsupported route, invalid positive amount or rejected preflight; no transaction was submitted."
           },
           "503": {
             "description": "Provider unavailable"
@@ -507,10 +517,10 @@
         },
         "responses": {
           "200": {
-            "description": "Observed result; unknown data is never an executable guarantee"
+            "description": "Advisory simulation result only. It is not a transaction, receipt, authorization or guarantee that a later ledger will produce the same result."
           },
           "422": {
-            "description": "Unsupported route, invalid positive amount or rejected preflight"
+            "description": "Unsupported route, invalid positive amount or rejected preflight; no transaction was submitted."
           },
           "503": {
             "description": "Provider unavailable"

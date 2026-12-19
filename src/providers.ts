@@ -14,7 +14,7 @@ export class Providers {
   static readonly budgetMs = 25_000;
   private failures = new Map<
     string,
-    { count: number; until: number; probing: boolean }
+    { count: number; until: number; probing: boolean; probe?: symbol }
   >();
   /** Cooldown clock, replaceable in tests. */
   now = (): number => Date.now();
@@ -80,24 +80,35 @@ export class Providers {
         probing: false,
       };
       if (state.until > this.now() || state.probing) continue;
-      if (state.count >= 5) state.probing = true;
+      const probing = state.count >= 5;
+      const probeToken = probing ? Symbol() : undefined;
+      if (probing) {
+        state.probing = true;
+        state.probe = probeToken;
+      }
       this.failures.set(url, state);
+      // An older request must not clear or replace a newer recovery probe.
+      const probeActive = () =>
+        this.failures.get(url) === state && state.probing && state.probe !== probeToken;
       try {
         const result = await this.observe(url, environment, deadline, work);
-        this.failures.delete(url);
+        if (!probeActive()) this.failures.delete(url);
         return result;
       } catch (error) {
         if (error instanceof MierkhatError && error.code === "HorizonUnavailable") {
           // The RPC endpoint answered, so it is not cooled down.
-          this.failures.delete(url);
+          if (!probeActive()) this.failures.delete(url);
           throw new ProvidersExhausted("horizon");
         }
         if (error instanceof MierkhatError && !error.retryable) {
-          this.failures.delete(url);
+          if (!probeActive()) this.failures.delete(url);
           throw error;
         }
         state.count++;
-        state.probing = false;
+        if (state.probe === probeToken) {
+          state.probing = false;
+          state.probe = undefined;
+        }
         if (state.count >= 5) state.until = this.now() + 30000;
       }
     }

@@ -3,6 +3,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createJobRunner, registerScheduledJobs } from "./jobs.js";
 afterEach(() => vi.useRealTimers());
 
+async function flushMicrotasks(): Promise<void> {
+  await new Promise<void>((resolve) => setImmediate(resolve));
+}
+
 it("rejects unauthenticated scheduler invocations without running jobs", async () => {
   const app = Fastify(),
     run = vi.fn(async () => {});
@@ -134,17 +138,15 @@ it("uses an injected clock to prove four rounds and the exact spacing", async ()
 
   // Round one starts synchronously. Each controlled tick admits exactly one
   // subsequent round, without relying on wall-clock time.
-  await Promise.resolve();
+  await flushMicrotasks();
   expect(task).toHaveBeenCalledTimes(1);
   expect(waits).toEqual([15000]);
   releases.shift()!();
-  await Promise.resolve();
-  await Promise.resolve();
+  await flushMicrotasks();
   expect(task).toHaveBeenCalledTimes(2);
   expect(waits).toEqual([15000, 15000]);
   releases.shift()!();
-  await Promise.resolve();
-  await Promise.resolve();
+  await flushMicrotasks();
   expect(task).toHaveBeenCalledTimes(3);
   releases.shift()!();
   await window;
@@ -162,7 +164,7 @@ it("shares one controlled window and lets stop interrupt an injected delay", asy
   const first = runner.runWindow();
   const second = runner.runWindow();
   expect(second).toBe(first);
-  await Promise.resolve();
+  await flushMicrotasks();
   expect(task).toHaveBeenCalledTimes(1);
   expect(sleep).toHaveBeenCalledTimes(1);
   runner.stop();

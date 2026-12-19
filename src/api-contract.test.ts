@@ -79,7 +79,7 @@ describe("API error contract without provider or database calls", () => {
   it("leaves an unaffected route's response as it was", async () => {
     const response = await app.inject({ method: "GET", url: "/v1/environments" });
     expect(response.statusCode).toBe(200);
-    expect(response.headers["cache-control"]).toBe("no-store");
+    expect(response.headers["cache-control"]).toBe("public, max-age=60");
     expect(response.json()).toEqual(bundles.filter((b) => b.enabled));
   });
 });

@@ -125,9 +125,8 @@ export async function createApp(options: {
   await app.register(cors, {
     origin: options.origins,
     methods: ["GET", "POST"],
-    exposedHeaders: ["X-Request-Id", "Retry-After"],
+    exposedHeaders: ["X-Request-Id", "Retry-After", "X-Config-Revision"],
     allowedHeaders: ["Content-Type", "Idempotency-Key", "X-Watch-Key"],
-    exposedHeaders: ["X-Config-Revision"],
   });
   await app.register(rateLimit, { max: 60, timeWindow: "1 minute" });
   const requestTiming = new WeakMap<
@@ -524,8 +523,11 @@ export async function createApp(options: {
       return reply.code(503).send({ status: "unavailable" });
     }
   });
+  // A header, so the response body stays the array existing clients parse.
+  const revision = configRevision(knownBundles);
   app.get("/v1/environments", async (_req, reply) => {
     reply.header("Cache-Control", PUBLIC_CACHE);
+    reply.header("X-Config-Revision", revision);
     return bundles;
   });
   const testnet = () => bundle("testnet");
